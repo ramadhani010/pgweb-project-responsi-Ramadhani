@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+  <title>BanyuSpot-WebGIS Pariwisata Banyumas</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    #map {
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Membatasi tinggi legenda agar tidak menutupi layar dan bisa di-scroll */
+    .legend {
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+  <script src="lib/L.Geoserver.js"></script>
+
+  <script>
+    var map = L.map("map").setView([-7.42, 109.23], 10);
+
+    var osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    });
+    osm.addTo(map);
+
+    var wmsLayer1 = L.Geoserver.wms("http://localhost:8080/geoserver/wms", {
+      layers: "pgweb:Banyumas",
+      transparent: true,
+    });
+    wmsLayer1.addTo(map);
+
+    var wfsTitik = L.Geoserver.wfs("http://localhost:8080/geoserver/wfs", {
+      layers: "pgweb:titik_wisata",
+      pointToLayer: function (feature, latlng) {
+        var kat = (feature.properties.JDTWST || "").toLowerCase();
+        var warna = "#6c757d";
+
+        if (kat.includes("alam")) {
+          warna = "#2e7d32";
+        } else if (kat.includes("buatan")) {
+          warna = "#0288d1";
+        } else if (kat.includes("budaya") || kat.includes("edukasi")) {
+          warna = "#ef6c00";
+        }
+
+        return L.circleMarker(latlng, {
+          radius: 7,
+          fillColor: warna,
+          color: "#ffffff",
+          weight: 1.5,
+          fillOpacity: 0.9,
+        });
+      },
+      onEachFeature: function (feature, layer) {
+        layer.bindPopup(
+          "<b>Nama:</b> " + feature.properties.NAMOBJ + "<br>" +
+          "<b>Kecamatan:</b> " + feature.properties.WADMKC + "<br>" +
+          "<b>Kategori:</b> " + feature.properties.JDTWST
+        );
+      },
+    });
+    wfsTitik.addTo(map);
+
+    // Legenda
+    var legend = L.control({position: "bottomright"});
+    legend.onAdd = () => {
+      var div = L.DomUtil.create("div");
+      div.style.cssText = "background:#fff; padding:8px 10px; border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,0.3); font-size:12px; max-height:400px; overflow-y:auto;";
+      div.innerHTML = `
+    <details open>
+      <summary style="cursor:pointer; font-weight:bold;">Legenda</summary>
+      <div style="margin-top:6px;">
+        <b>Kategori Wisata</b><br>
+        <span style="color:#2e7d32">●</span> Wisata Alam<br>
+        <span style="color:#0288d1">●</span> Wisata Buatan<br>
+        <span style="color:#ef6c00">●</span> Budaya / Edukasi<br>
+        <span style="color:#6c757d">●</span> Lainnya
+      </div>
+      <hr style="margin:8px 0;">
+      <div>
+        <b>Batas Kecamatan</b><br>
+        <img src="http://localhost:8080/geoserver/wms?REQUEST=GetLegendGraphic&VERSION=1.0.0&FORMAT=image/png&LAYER=pgweb:Banyumas">
+      </div>
+    </details>`;
+      L.DomEvent.disableScrollPropagation(div);
+      return div;
+    };
+    legend.addTo(map);
+
+    var baseMaps = {
+      "OpenStreetMap": osm
+    };
+
+    var overlayMaps = {
+      "Batas Kecamatan": wmsLayer1,
+      "Wisata": wfsTitik
+    };
+
+    var layerControl = L.control.layers(baseMaps, overlayMaps).addTo(map);
+
+    // Event listener agar legenda otomatis mengikuti status Layer Control
+    map.on("overlayadd", function (eventLayer) {
+      if (eventLayer.name === "Batas Kecamatan") {
+        layerLegend1.addTo(map);
+      } else if (eventLayer.name === "Wisata") {
+        legendTitik.addTo(map);
+      }
+    });
+
+    map.on("overlayremove", function (eventLayer) {
+      if (eventLayer.name === "Batas Kecamatan") {
+        map.removeControl(layerLegend1);
+      } else if (eventLayer.name === "Wisata") {
+        map.removeControl(legendTitik);
+      }
+    }); 
+  </script>
+</body>
+
+</html>
