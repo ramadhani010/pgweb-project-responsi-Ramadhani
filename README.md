@@ -37,3 +37,24 @@ Identitas dataset:
 **Sumber:** [Geoportal Kabupaten Banyumas](https://geoportal.banyumaskab.go.id/main/peta)
 
 ## Tampilan Produk
+### 1. Landing Page
+
+Halaman utama BANYUSPOT menampilkan pengenalan aplikasi, pencarian objek wisata, serta akses menuju peta dan tabel informasi.
+
+![Landing Page 1](screenshots/Screenshot%202026-12-22%20034233.png)
+
+![Landing Page 2](screenshots/Screenshot%202026-12-22%20034300.png)
+
+![Landing Page 3](screenshots/Screenshot%202026-12-22%20034321.png)
+
+### 2. Peta Interaktif
+
+Menampilkan persebaran objek wisata di Kabupaten Banyumas berdasarkan batas administrasi kecamatan dan kategori wisata.
+
+![Peta Interaktif](screenshots/Screenshot%202026-12-22%20034353.png)
+
+### 3. Tabel Informasi Objek Wisata
+
+Menyajikan informasi atribut objek wisata, meliputi nama wisata, daya tarik, kategori, keterangan, alamat, kecamatan, desa/kelurahan, serta koordinat lokasi.
+
+![Tabel Informasi](screenshots/Screenshot%202026-12-22%20034415.png)
