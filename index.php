@@ -221,13 +221,14 @@ $dataWisata = mysqli_fetch_all($query, MYSQLI_ASSOC);
             }).join('') || '<tr><td colspan="4" class="text-center py-3">Data tidak ditemukan</td></tr>';
         }
 
+        //searchbar dengan peta dan tabel 
         document.getElementById('formCari').onsubmit = e => {
             e.preventDefault();
             const q = document.getElementById('inputCari').value.trim().toLowerCase();
             tampilkan(dataWisata.filter(d => `${d.nama} ${d.kecamatan} ${d.kategori}`.toLowerCase().includes(q)), q || 'Semua Wisata');
             document.getElementById('hasil').scrollIntoView({ behavior: 'smooth' });
         };
-
+        //card dengan peta dan tabel 
         document.querySelectorAll('.kategori-card').forEach(card => card.onclick = () => {
             const k = card.dataset.kategori.toLowerCase();
             tampilkan(dataWisata.filter(d => (d.kategori || '').toLowerCase().includes(k)), card.dataset.kategori);

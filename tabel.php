@@ -15,7 +15,7 @@ $result = $conn->query("SELECT * FROM banyuspot");
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2 class="text-info-emphasis fw-bold mb-0">Wisata di Banyumas</h2>
             <div>
-                <a href="input/index.php" class="btn btn-info text-white btn-sm">+ Input Data</a>
+                <a href="input/form_input.html" class="btn btn-info text-white btn-sm">+ Input Data</a>
             </div>
         </div>
 
